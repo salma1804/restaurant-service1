@@ -12,6 +12,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+
 public class Restaurant {
 
     @Id
@@ -26,6 +27,9 @@ public class Restaurant {
 
     @Column(nullable = false)
     private String phone;
+
+    @Column(nullable = false)
+    private String password; // new field for login
 
     @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<MenuItem> menuItems;

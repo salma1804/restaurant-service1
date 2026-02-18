@@ -13,4 +13,5 @@ public class RestaurantDTO {
     private String name;
     private String address;
     private String phone;
+    private String password; // only for input, do NOT return in responses
 }

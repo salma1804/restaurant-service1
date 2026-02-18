@@ -2,8 +2,9 @@ package com.fooddelivery.restaurant_service.service;
 
 import com.fooddelivery.restaurant_service.dto.MenuItemDTO;
 import com.fooddelivery.restaurant_service.model.MenuItem;
+import com.fooddelivery.restaurant_service.model.Restaurant;
 import com.fooddelivery.restaurant_service.repository.MenuItemRepository;
-import com.fooddelivery.restaurant_service.service.MenuItemService;
+import com.fooddelivery.restaurant_service.repository.RestaurantRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -15,11 +16,25 @@ import java.util.stream.Collectors;
 public class MenuItemServiceImpl implements MenuItemService {
 
     private final MenuItemRepository menuItemRepository;
+    private final RestaurantRepository restaurantRepository;
 
     // ================== ADD ==================
     @Override
     public MenuItemDTO addMenuItem(MenuItemDTO dto) {
-        MenuItem menuItem = toEntity(dto);
+
+        Restaurant restaurant = restaurantRepository.findById(dto.getRestaurantId())
+                .orElseThrow(() -> new RuntimeException(
+                        "Restaurant not found with id: " + dto.getRestaurantId()
+                ));
+
+        MenuItem menuItem = MenuItem.builder()
+                .name(dto.getName())
+                .description(dto.getDescription())
+                .price(dto.getPrice())
+                .available(dto.getAvailable())
+                .restaurant(restaurant)
+                .build();
+
         MenuItem saved = menuItemRepository.save(menuItem);
         return toDTO(saved);
     }
@@ -27,6 +42,7 @@ public class MenuItemServiceImpl implements MenuItemService {
     // ================== UPDATE ==================
     @Override
     public MenuItemDTO updateMenuItem(Long id, MenuItemDTO dto) {
+
         MenuItem existing = menuItemRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Menu item not found with id: " + id));
 
@@ -57,26 +73,15 @@ public class MenuItemServiceImpl implements MenuItemService {
                 .collect(Collectors.toList());
     }
 
-    // ================== MAPPERS ==================
-    private MenuItem toEntity(MenuItemDTO dto) {
-        return MenuItem.builder()
-                .id(dto.getId())
-                .name(dto.getName())
-                .description(dto.getDescription())
-                .price(dto.getPrice())
-                .available(dto.getAvailable())
-                .restaurantId(dto.getRestaurantId())
-                .build();
-    }
-
+    // ================== DTO MAPPERS ==================
     private MenuItemDTO toDTO(MenuItem entity) {
         return MenuItemDTO.builder()
                 .id(entity.getId())
+                .restaurantId(entity.getRestaurant().getId())
                 .name(entity.getName())
                 .description(entity.getDescription())
                 .price(entity.getPrice())
                 .available(entity.getAvailable())
-                .restaurantId(entity.getRestaurantId())
                 .build();
     }
 }

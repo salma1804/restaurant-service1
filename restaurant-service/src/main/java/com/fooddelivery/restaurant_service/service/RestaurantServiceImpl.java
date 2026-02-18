@@ -1,10 +1,10 @@
-package com.fooddelivery.restaurant_service.service.impl;
+package com.fooddelivery.restaurant_service.service;
 
 import com.fooddelivery.restaurant_service.dto.RestaurantDTO;
 import com.fooddelivery.restaurant_service.model.Restaurant;
 import com.fooddelivery.restaurant_service.repository.RestaurantRepository;
-import com.fooddelivery.restaurant_service.service.RestaurantService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,14 +17,17 @@ import java.util.stream.Collectors;
 public class RestaurantServiceImpl implements RestaurantService {
 
     private final RestaurantRepository restaurantRepository;
+    private final PasswordEncoder passwordEncoder;
 
     // Add a new restaurant
     @Override
     public RestaurantDTO addRestaurant(RestaurantDTO dto) {
+        // Convert DTO → Entity
         Restaurant restaurant = Restaurant.builder()
                 .name(dto.getName())
                 .address(dto.getAddress())
                 .phone(dto.getPhone())
+                .password(passwordEncoder.encode(dto.getPassword())) // encode password
                 .build();
 
         Restaurant saved = restaurantRepository.save(restaurant);
@@ -40,6 +43,9 @@ public class RestaurantServiceImpl implements RestaurantService {
         restaurant.setName(dto.getName());
         restaurant.setAddress(dto.getAddress());
         restaurant.setPhone(dto.getPhone());
+        if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
+            restaurant.setPassword(passwordEncoder.encode(dto.getPassword()));
+        }
 
         Restaurant updated = restaurantRepository.save(restaurant);
         return mapToDTO(updated);
@@ -71,13 +77,16 @@ public class RestaurantServiceImpl implements RestaurantService {
         return mapToDTO(restaurant);
     }
 
-    // Helper method to map Restaurant → RestaurantDTO
+    // Helper: map Restaurant → DTO
     private RestaurantDTO mapToDTO(Restaurant restaurant) {
         return RestaurantDTO.builder()
                 .id(restaurant.getId())
                 .name(restaurant.getName())
                 .address(restaurant.getAddress())
                 .phone(restaurant.getPhone())
+                .password(restaurant.getPassword()) // include password for login
                 .build();
     }
+
+
 }

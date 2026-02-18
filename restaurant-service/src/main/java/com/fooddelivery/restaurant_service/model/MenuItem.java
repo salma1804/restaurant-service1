@@ -5,26 +5,26 @@ import lombok.*;
 
 @Entity
 @Table(name = "menu_items")
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
 @Builder
-
 public class MenuItem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Long restaurantId; // which restaurant this dish belongs to
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "restaurant_id", nullable = false)
+    private Restaurant restaurant;
 
-    private String name;       // dish name
+    private String name;
 
     private String description;
 
     private Double price;
 
-    private Boolean available; // is it currently available?
+    private Boolean available;
 }
